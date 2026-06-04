@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraTrack | Nutrition Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white font-bold text-xl">F</div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">PlantStack</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="date-display" class="hidden sm:block text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full"></div>
+                <button id="reset-btn" class="text-[10px] text-slate-400 hover:text-red-500 transition-colors uppercase font-bold tracking-widest border border-slate-200 px-2 py-1 rounded-md">
+                    Reset All
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- SECTION 1: 30 PLANTS TRACKER -->
+            <section class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-900">30 Plants a Week</h2>
+                    <span id="plant-count-badge" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full uppercase tracking-wider">0 / 30</span>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center">
+                    <div class="relative inline-flex items-center justify-center">
+                        <svg class="w-32 h-32">
+                            <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64"/>
+                            <circle id="progress-circle" class="text-emerald-500 progress-ring__circle" stroke-width="8" stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round" stroke="currentColor" fill="transparent" r="58" cx="64" cy="64"/>
+                        </svg>
+                        <span id="plant-percent" class="absolute text-2xl font-bold text-slate-800">0%</span>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-500 text-center">Tracking unique plant diversity helps maintain a healthy gut microbiome.</p>
+                </div>
+
+                <div class="relative">
+                    <div class="flex gap-2">
+                        <div class="relative flex-grow">
+                            <input type="text" id="plant-input" placeholder="Add a plant..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all shadow-sm">
+                            <div id="autocomplete-list" class="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-xl z-50 hidden max-h-60 overflow-y-auto"></div>
+                        </div>
+                        <button id="add-custom-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold transition-colors shadow-sm whitespace-nowrap">Add</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Most Frequent</p>
+                        <div id="frequent-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Recently Added</p>
+                        <div id="recent-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest">This Week's Plants</p>
+                    <div id="plant-list" class="flex flex-wrap gap-2"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: 5-A-DAY TRACKER -->
+            <section class="space-y-6">
+                <h2 class="text-lg font-bold text-slate-900">5-a-Day Portion Tracker</h2>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center justify-center space-y-8">
+                    <div class="text-center">
+                        <div id="portion-display" class="text-7xl font-black text-emerald-600 tabular-nums">0</div>
+                        <div class="text-slate-400 font-medium uppercase tracking-widest text-sm mt-2">Portions Today</div>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="portion-progress" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <button id="minus-portion" class="w-16 h-16 rounded-2xl border-2 border-slate-100 flex items-center justify-center text-3xl text-slate-400 hover:bg-slate-50 transition-all">&minus;</button>
+                        <button id="plus-portion" class="w-24 h-24 rounded-3xl bg-emerald-500 flex items-center justify-center text-4xl text-white shadow-lg shadow-emerald-200 hover:bg-emerald-600 transition-all">&plus;</button>
+                    </div>
+                    <p id="portion-status" class="text-sm font-medium text-slate-500 text-center"></p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 flex space-x-4 text-sm text-emerald-800 leading-relaxed">
+                    <div class="text-emerald-500">ℹ️</div>
+                    <div>Herbs and spices count toward your 30-plant goal but do not increment the daily portion counter.</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const HERBS_AND_SPICES = ["Basil", "Cilantro", "Parsley", "Rosemary", "Thyme", "Mint", "Dill", "Oregano", "Chives", "Sage", "Tarragon", "Bay Leaf", "Lemongrass", "Turmeric", "Ginger", "Cinnamon", "Garlic", "Black Pepper", "Cumin", "Paprika", "Cardamom", "Cloves", "Coriander", "Nutmeg", "Saffron", "Star Anise"];
+        const PRE_POPULATED_PLANTS = [...HERBS_AND_SPICES, "Spinach", "Kale", "Rocket", "Lettuce", "Cabbage", "Bok Choy", "Chard", "Watercress", "Endive", "Oats", "Quinoa", "Brown Rice", "Barley", "Farro", "Buckwheat", "Millet", "Rye", "Spelt", "Almonds", "Chia Seeds", "Flaxseeds", "Walnuts", "Pumpkin Seeds", "Cashews", "Pecans", "Brazil Nuts", "Hemp Seeds", "Sesame Seeds", "Chickpeas", "Lentils", "Black Beans", "Kidney Beans", "Peas", "Soybeans", "Edamame", "Pinto Beans", "Broad Beans", "Blueberries", "Avocado", "Broccoli", "Sweet Potato", "Carrots", "Apple", "Banana", "Tomato", "Mango", "Raspberry", "Strawberry", "Kiwi", "Pineapple", "Pear", "Plum", "Peach", "Pomegranate", "Blackberry", "Cherry", "Cranberry", "Date", "Fig", "Grapefruit", "Guava", "Lychee", "Melon", "Nectarine", "Papaya", "Passion Fruit", "Cauliflower", "Zucchini", "Asparagus", "Eggplant", "Brussels Sprouts", "Radish", "Celery", "Mushroom", "Artichoke", "Beetroot", "Butternut Squash", "Fennel", "Leek", "Okra", "Parsnip", "Pumpkin", "Turnip", "Cucumber", "Bell Pepper"];
+
+        let state = { uniquePlants: [], dailyPortions: 0, foodMetrics: {}, lastDate: null };
+
+        const plantInput = document.getElementById('plant-input'), autocompleteList = document.getElementById('autocomplete-list'), addCustomBtn = document.getElementById('add-custom-btn'), plantListEl = document.getElementById('plant-list'), frequentChipsEl = document.getElementById('frequent-chips'), recentChipsEl = document.getElementById('recent-chips'), plantCountBadge = document.getElementById('plant-count-badge'), plantPercent = document.getElementById('plant-percent'), progressCircle = document.getElementById('progress-circle'), portionDisplay = document.getElementById('portion-display'), portionProgress = document.getElementById('portion-progress'), portionStatus = document.getElementById('portion-status'), plusPortionBtn = document.getElementById('plus-portion'), minusPortionBtn = document.getElementById('minus-portion'), dateDisplay = document.getElementById('date-display'), resetBtn = document.getElementById('reset-btn');
+
+        function init() { loadFromStorage(); checkAndReset(); renderAll(); setupEventListeners(); updateDateDisplay(); }
+        function loadFromStorage() {
+            try {
+                const p = localStorage.getItem('floraTrack_plants'), po = localStorage.getItem('floraTrack_portions'), m = localStorage.getItem('floraTrack_metrics'), d = localStorage.getItem('floraTrack_lastDate');
+                if (p) state.uniquePlants = JSON.parse(p);
+                if (po) state.dailyPortions = parseInt(po);
+                if (m) state.foodMetrics = JSON.parse(m);
+                if (d) state.lastDate = d;
+            } catch (e) { console.error(e); }
+        }
+        function saveToStorage() {
+            localStorage.setItem('floraTrack_plants', JSON.stringify(state.uniquePlants));
+            localStorage.setItem('floraTrack_portions', state.dailyPortions.toString());
+            localStorage.setItem('floraTrack_metrics', JSON.stringify(state.foodMetrics));
+            localStorage.setItem('floraTrack_lastDate', new Date().toISOString());
+        }
+        function checkAndReset() {
+            const now = new Date(), todayStr = now.toDateString();
+            if (state.lastDate) {
+                const lastLogDate = new Date(state.lastDate), lastLogStr = lastLogDate.toDateString();
+                if (todayStr !== lastLogStr) state.dailyPortions = 0;
+                if (getWeekNumber(now) !== getWeekNumber(lastLogDate)) state.uniquePlants = [];
+            }
+            state.lastDate = now.toISOString();
+            saveToStorage();
+        }
+        function getWeekNumber(d) {
+            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+            return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000) + 1) / 7);
+        }
+        function updateDateDisplay() { dateDisplay.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); }
+        function renderAll() { renderPlantList(); renderPortions(); renderChips(); updateProgressBars(); }
+        function renderPlantList() {
+            plantListEl.innerHTML = '';
+            state.uniquePlants.forEach((p, i) => {
+                const b = document.createElement('div');
+                b.className = 'flex items-center bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full text-sm font-medium border border-slate-200';
+                b.innerHTML = `${p} <button onclick="removePlant(${i})" class="ml-2 text-slate-400 hover:text-red-500">×</button>`;
+                plantListEl.appendChild(b);
+            });
+        }
+        function renderPortions() {
+            portionDisplay.textContent = state.dailyPortions;
+            portionProgress.style.width = `${Math.min((state.dailyPortions / 5) * 100, 100)}%`;
+            portionStatus.textContent = state.dailyPortions >= 5 ? "Goal reached!" : `Keep going! ${5 - state.dailyPortions} more to go.`;
+        }
+        function renderChips() {
+            frequentChipsEl.innerHTML = '';
+            Object.keys(state.foodMetrics).sort((a, b) => state.foodMetrics[b].count - state.foodMetrics[a].count).slice(0, 4).forEach(p => frequentChipsEl.appendChild(createChip(p)));
+            recentChipsEl.innerHTML = '';
+            state.uniquePlants.slice(-3).reverse().forEach(p => recentChipsEl.appendChild(createChip(p)));
+        }
+        function createChip(n) {
+            const b = document.createElement('button');
+            b.className = 'bg-white border border-slate-200 text-slate-600 px-3 py-1 rounded-full text-xs font-semibold hover:border-emerald-500 transition-all';
+            b.textContent = n; b.onclick = () => addPlant(n); return b;
+        }
+        function updateProgressBars() {
+            const count = state.uniquePlants.length, percent = Math.min(Math.round((count / 30) * 100), 100);
+            plantCountBadge.textContent = `${count} / 30`; plantPercent.textContent = `${percent}%`;
+            progressCircle.style.strokeDashoffset = 364.4 - (percent / 100 * 364.4);
+        }
+        function addPlant(name) {
+            name = name.trim(); if (!name) return;
+            if (state.uniquePlants.map(p => p.toLowerCase()).includes(name.toLowerCase())) { highlightExisting(name); return; }
+            state.uniquePlants.push(name);
+            if (!state.foodMetrics[name]) state.foodMetrics[name] = { count: 0, lastLogged: 0 };
+            state.foodMetrics[name].count++; state.foodMetrics[name].lastLogged = Date.now();
+            if (!HERBS_AND_SPICES.map(h => h.toLowerCase()).includes(name.toLowerCase())) state.dailyPortions++;
+            saveToStorage(); renderAll(); plantInput.value = ''; autocompleteList.classList.add('hidden');
+        }
+        window.removePlant = (i) => { state.uniquePlants.splice(i, 1); saveToStorage(); renderAll(); };
+        function highlightExisting(n) {
+            [...plantListEl.children].forEach(item => {
+                if (item.textContent.toLowerCase().includes(n.toLowerCase())) {
+                    item.classList.add('ring-2', 'ring-emerald-500'); setTimeout(() => item.classList.remove('ring-2', 'ring-emerald-500'), 1500);
+                }
+            });
+        }
+        function setupEventListeners() {
+            plantInput.addEventListener('input', e => {
+                const val = e.target.value.toLowerCase();
+                if (!val) { autocompleteList.classList.add('hidden'); return; }
+                const matches = PRE_POPULATED_PLANTS.filter(p => p.toLowerCase().includes(val));
+                autocompleteList.innerHTML = '';
+                matches.forEach(m => {
+                    const d = document.createElement('div');
+                    d.className = 'px-4 py-2 hover:bg-emerald-50 cursor-pointer text-sm border-b border-slate-50 last:border-0';
+                    d.textContent = m; d.onclick = () => addPlant(m); autocompleteList.appendChild(d);
+                });
+                autocompleteList.classList.toggle('hidden', matches.length === 0);
+            });
+            plantInput.addEventListener('keydown', e => { if (e.key === 'Enter') addPlant(plantInput.value); });
+            addCustomBtn.addEventListener('click', () => addPlant(plantInput.value));
+            plusPortionBtn.addEventListener('click', () => { state.dailyPortions++; saveToStorage(); renderPortions(); });
+            minusPortionBtn.addEventListener('click', () => { if (state.dailyPortions > 0) { state.dailyPortions--; saveToStorage(); renderPortions(); } });
+            resetBtn.addEventListener('click', () => {
+                if (confirm("Reset everything?")) { localStorage.clear(); state = { uniquePlants: [], dailyPortions: 0, foodMetrics: {}, lastDate: new Date().toISOString() }; saveToStorage(); renderAll(); }
+            });
+            document.addEventListener('click', e => { if (!plantInput.contains(e.target)) autocompleteList.classList.add('hidden'); });
+        }
+        init();
+    </script>
+</body>
+</html>
